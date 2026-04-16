@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待办清单</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    #todoInput {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    #addBtn {
+      padding: 12px 20px;
+      background: #42b983;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #addBtn:hover {
+      background: #359469;
+    }
+
+    .todo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .todo-text {
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .todo-text.done {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .del-btn {
+      background: #ff4d4f;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .del-btn:hover {
+      background: #d9363e;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>待办清单</h1>
+    <div class="input-row">
+      <input type="text" id="todoInput" placeholder="请输入任务">
+      <button id="addBtn">添加</button>
+    </div>
+    <div id="todoList"></div>
+  </div>
+
+  <script>
+    // 读取本地存储
+    let todos = JSON.parse(localStorage.getItem('todos')) || []
+
+    // 渲染列表
+    function render() {
+      const list = document.getElementById('todoList')
+      list.innerHTML = ''
+
+      todos.forEach((todo, index) => {
+        const item = document.createElement('div')
+        item.className = 'todo-item'
+        item.innerHTML = `
+          <div class="todo-text ${todo.done ? 'done' : ''}" data-index="${index}">
+            ${todo.text}
+          </div>
+          <button class="del-btn" data-index="${index}">删除</button>
+        `
+        list.appendChild(item)
+      })
+    }
+
+    // 保存到本地
+    function save() {
+      localStorage.setItem('todos', JSON.stringify(todos))
+      render()
+    }
+
+    // 添加任务
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const input = document.getElementById('todoInput')
+      const text = input.value.trim()
+      if (!text) return
+      todos.push({ text, done: false })
+      input.value = ''
+      save()
+    })
+
+    // 切换完成 / 删除
+    document.getElementById('todoList').addEventListener('click', (e) => {
+      const index = parseInt(e.target.dataset.index)
+      if (isNaN(index)) return
+
+      if (e.target.classList.contains('todo-text')) {
+        todos[index].done = !todos[index].done
+        save()
+      }
+
+      if (e.target.classList.contains('del-btn')) {
+        todos.splice(index, 1)
+        save()
+      }
+    })
+
+    // 初始化
+    render()
+  </script>
+</body>
+</html>
